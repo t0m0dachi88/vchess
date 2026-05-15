@@ -13,7 +13,9 @@
     "chess.js": "^1.4.0",
     "react": "^19.2.6",
     "react-chessboard": "^4.7.3",
-    "react-dom": "^19.2.6"
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^7.15.1",
+    "socket.io-client": "^4.8.3"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
