@@ -1,7 +1,17 @@
-// src/App.jsx
-
+import { useState } from "react";
+import Home from "./pages/Home";
 import Game from "./components/Game";
 
 export default function App() {
-  return <Game />;
+  const [playerData, setPlayerData] = useState(null);
+
+  return (
+    <>
+      {!playerData ? (
+        <Home setPlayerData={setPlayerData} />
+      ) : (
+        <Game playerData={playerData} />
+      )}
+    </>
+  );
 }
