@@ -10,7 +10,7 @@ export default function App() {
       {!playerData ? (
         <Home setPlayerData={setPlayerData} />
       ) : (
-        <Game playerData={playerData} />
+        <Game playerData={playerData} setPlayerData={setPlayerData} />
       )}
     </>
   );
