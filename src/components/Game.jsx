@@ -4,16 +4,8 @@ import { Chessboard } from "react-chessboard";
 import { socket } from "../socket";
 import VideoCall from "./VideoCall";
 
-export default function Game({ playerData, setPlayerData }) {
+export default function Game({ playerData }) {
   const [game, setGame] = useState(new Chess());
-
-  function handleQuit() {
-    // Disconnect from the room
-    socket.emit("leaveRoom", { roomId: playerData.roomId });
-    socket.disconnect();
-    // Navigate back to home
-    setPlayerData(null);
-  }
 
   function onDrop(sourceSquare, targetSquare) {
     const move = {
@@ -169,33 +161,6 @@ export default function Game({ playerData, setPlayerData }) {
             }
           />
         </div>
-
-        {/* Quit Button */}
-        <button
-          onClick={handleQuit}
-          style={{
-            marginTop: "30px",
-            padding: "12px 32px",
-            borderRadius: "6px",
-            border: "2px solid #ff4444",
-            background: "transparent",
-            color: "#ff4444",
-            fontWeight: "600",
-            fontSize: "16px",
-            cursor: "pointer",
-            transition: "all 0.3s ease",
-          }}
-          onMouseOver={(e) => {
-            e.target.style.background = "#ff4444";
-            e.target.style.color = "#111";
-          }}
-          onMouseOut={(e) => {
-            e.target.style.background = "transparent";
-            e.target.style.color = "#ff4444";
-          }}
-        >
-          Quit
-        </button>
       </div>
 
       {/* RIGHT PANEL - Video Call Component */}
