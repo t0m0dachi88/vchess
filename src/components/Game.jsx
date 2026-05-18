@@ -3,6 +3,7 @@ import { Chess } from "chess.js";
 import { Chessboard } from "react-chessboard";
 import { socket } from "../socket";
 import VideoCall from "./VideoCall";
+import AudioCall from "./AudioCall";
 
 export default function Game({ playerData, onQuitGame }) {
   const [game, setGame] = useState(new Chess());
@@ -192,6 +193,13 @@ export default function Game({ playerData, onQuitGame }) {
             }
           />
         </div>
+
+        {/* Mobile Audio Call */}
+        {isMobile && (
+          <div style={{ marginBottom: "16px", width: "100%", display: "flex", justifyContent: "center" }}>
+            <AudioCall playerData={playerData} />
+          </div>
+        )}
 
         {/* Quit Game Button */}
         <div style={{ position: "relative", marginTop: "8px" }}>
