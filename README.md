@@ -36,7 +36,8 @@ Built with **React 19**, powered by **Vite 8**, and styled with a custom dark-th
 
 ## Demo
 
-> 🚧 **Live demo link coming soon.**
+> <img width="1910" height="949" alt="Screenshot 2026-05-17 002247" src="https://github.com/user-attachments/assets/6925dd8b-2305-4e4c-a663-e9e6c556f8b5" />
+ **[Live demo link (https://vchess-three.vercel.app/)**
 >
 > <!-- Replace with your deployed URL -->
 > <!-- [▶ Play VChess](https://your-app.vercel.app) -->
