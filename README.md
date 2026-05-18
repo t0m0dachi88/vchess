@@ -44,16 +44,7 @@ Built with **React 19**, powered by **Vite 8**, and styled with a custom dark-th
 
 ---
 
-## Screenshots
 
-> 📸 **Screenshots coming soon.**
->
-> <!-- Add screenshots of the lobby, game board, and video call interface -->
-> <!-- ![Lobby](./docs/screenshots/lobby.png) -->
-> <!-- ![Game](./docs/screenshots/game.png) -->
-> <!-- ![Video Call](./docs/screenshots/videocall.png) -->
-
----
 
 ## Features
 
