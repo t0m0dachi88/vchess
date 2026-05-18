@@ -4,8 +4,18 @@ import { Chessboard } from "react-chessboard";
 import { socket } from "../socket";
 import VideoCall from "./VideoCall";
 
-export default function Game({ playerData }) {
+export default function Game({ playerData, onQuitGame }) {
   const [game, setGame] = useState(new Chess());
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+  const [showQuitConfirm, setShowQuitConfirm] = useState(false);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   function onDrop(sourceSquare, targetSquare) {
     const move = {
@@ -24,6 +34,11 @@ export default function Game({ playerData }) {
     return true;
   }
 
+  const handleQuitGame = () => {
+    socket.emit("quitGame", { roomId: playerData.roomId });
+    onQuitGame();
+  };
+
   useEffect(() => {
     // Chess move handler
     socket.on("move", ({ fen }) => {
@@ -38,10 +53,16 @@ export default function Game({ playerData }) {
       alert(msg);
     });
 
+    socket.on("opponentQuit", (msg) => {
+      alert(msg);
+      onQuitGame();
+    });
+
     return () => {
       socket.off("move");
       socket.off("gameOver");
       socket.off("playerDisconnected");
+      socket.off("opponentQuit");
     };
   }, []);
 
@@ -57,27 +78,33 @@ export default function Game({ playerData }) {
     <div
       style={{
         display: "flex",
-        height: "100vh",
+        flexDirection: isMobile ? "column" : "row",
+        height: isMobile ? "auto" : "100vh",
         width: "100vw",
         background: "#111",
         color: "white",
         fontFamily: "system-ui, -apple-system, sans-serif",
-        overflow: "hidden",
+        overflow: isMobile ? "auto" : "hidden",
         position: "relative",
       }}
     >
       {/* App Title - Top Left */}
       <div
         style={{
-          position: "absolute",
-          top: "20px",
-          left: "40px",
+          position: isMobile ? "relative" : "absolute",
+          top: isMobile ? "0" : "20px",
+          left: isMobile ? "0" : "40px",
           zIndex: 10,
-          fontSize: "24px",
+          fontSize: isMobile ? "20px" : "24px",
           fontWeight: "700",
           letterSpacing: "2px",
           color: "#4a9eff",
           textShadow: "0 0 10px rgba(74, 158, 255, 0.2)",
+          padding: isMobile ? "16px" : "0",
+          textAlign: isMobile ? "center" : "left",
+          width: isMobile ? "100%" : "auto",
+          backgroundColor: isMobile ? "#1a1a1a" : "transparent",
+          borderBottom: isMobile ? "1px solid #333" : "none",
         }}
       >
         ♟ VCHESS
@@ -91,22 +118,25 @@ export default function Game({ playerData }) {
           flexDirection: "column",
           justifyContent: "flex-start",
           alignItems: "center",
-          padding: "20px 40px",
-          paddingTop: "40px",
-          borderRight: "2px solid #333",
+          padding: isMobile ? "16px" : "20px 40px",
+          paddingTop: isMobile ? "16px" : "40px",
+          borderRight: isMobile ? "none" : "2px solid #333",
+          borderBottom: isMobile ? "2px solid #333" : "none",
           overflowY: "auto",
+          minHeight: isMobile ? "auto" : "100vh",
         }}
       >
         {/* Game Info */}
         <div
           style={{
             textAlign: "center",
-            marginBottom: "15px",
+            marginBottom: isMobile ? "12px" : "15px",
+            width: "100%",
           }}
         >
           <div
             style={{
-              fontSize: "14px",
+              fontSize: isMobile ? "12px" : "14px",
               color: "#888",
               marginBottom: "8px",
             }}
@@ -115,7 +145,7 @@ export default function Game({ playerData }) {
           </div>
           <div
             style={{
-              fontSize: "14px",
+              fontSize: isMobile ? "12px" : "14px",
               color: "#888",
               marginBottom: "0px",
             }}
@@ -130,10 +160,10 @@ export default function Game({ playerData }) {
         {/* Game Status */}
         <div
           style={{
-            fontSize: "18px",
+            fontSize: isMobile ? "14px" : "18px",
             fontWeight: "600",
-            marginBottom: "15px",
-            padding: "12px 24px",
+            marginBottom: isMobile ? "12px" : "15px",
+            padding: isMobile ? "8px 16px" : "12px 24px",
             background: "#222",
             borderRadius: "6px",
             border: "1px solid #444",
@@ -145,12 +175,13 @@ export default function Game({ playerData }) {
         {/* Chessboard Container */}
         <div
           style={{
-            width: "min(70vh, 600px)",
+            width: isMobile ? "min(90vw, 100%)" : "min(70vh, 600px)",
             aspectRatio: "1",
-            maxWidth: "600px",
+            maxWidth: isMobile ? "400px" : "600px",
             boxShadow: "0 8px 32px rgba(0, 0, 0, 0.5)",
             borderRadius: "4px",
             overflow: "hidden",
+            marginBottom: isMobile ? "20px" : "20px",
           }}
         >
           <Chessboard
@@ -161,10 +192,112 @@ export default function Game({ playerData }) {
             }
           />
         </div>
+
+        {/* Quit Game Button */}
+        <div style={{ position: "relative", marginTop: "8px" }}>
+          {!showQuitConfirm ? (
+            <button
+              id="quit-game-btn"
+              onClick={() => setShowQuitConfirm(true)}
+              style={{
+                padding: "10px 28px",
+                borderRadius: "8px",
+                border: "2px solid #ff4444",
+                background: "transparent",
+                color: "#ff4444",
+                fontWeight: "600",
+                fontSize: isMobile ? "13px" : "14px",
+                cursor: "pointer",
+                transition: "all 0.3s ease",
+                letterSpacing: "0.5px",
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+              }}
+              onMouseOver={(e) => {
+                e.currentTarget.style.background = "#ff4444";
+                e.currentTarget.style.color = "#fff";
+                e.currentTarget.style.boxShadow = "0 0 20px rgba(255, 68, 68, 0.3)";
+              }}
+              onMouseOut={(e) => {
+                e.currentTarget.style.background = "transparent";
+                e.currentTarget.style.color = "#ff4444";
+                e.currentTarget.style.boxShadow = "none";
+              }}
+            >
+              <span style={{ fontSize: "16px" }}>⏻</span>
+              Quit Game
+            </button>
+          ) : (
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "10px",
+                padding: "10px 16px",
+                background: "rgba(255, 68, 68, 0.1)",
+                borderRadius: "8px",
+                border: "1px solid rgba(255, 68, 68, 0.3)",
+              }}
+            >
+              <span style={{ fontSize: isMobile ? "12px" : "13px", color: "#ccc" }}>
+                Are you sure?
+              </span>
+              <button
+                id="quit-confirm-btn"
+                onClick={handleQuitGame}
+                style={{
+                  padding: "6px 16px",
+                  borderRadius: "6px",
+                  border: "none",
+                  background: "#ff4444",
+                  color: "#fff",
+                  fontWeight: "600",
+                  fontSize: "13px",
+                  cursor: "pointer",
+                  transition: "all 0.2s ease",
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.background = "#ff2222";
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.background = "#ff4444";
+                }}
+              >
+                Yes
+              </button>
+              <button
+                id="quit-cancel-btn"
+                onClick={() => setShowQuitConfirm(false)}
+                style={{
+                  padding: "6px 16px",
+                  borderRadius: "6px",
+                  border: "1px solid #555",
+                  background: "transparent",
+                  color: "#aaa",
+                  fontWeight: "600",
+                  fontSize: "13px",
+                  cursor: "pointer",
+                  transition: "all 0.2s ease",
+                }}
+                onMouseOver={(e) => {
+                  e.currentTarget.style.borderColor = "#888";
+                  e.currentTarget.style.color = "#fff";
+                }}
+                onMouseOut={(e) => {
+                  e.currentTarget.style.borderColor = "#555";
+                  e.currentTarget.style.color = "#aaa";
+                }}
+              >
+                No
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
-      {/* RIGHT PANEL - Video Call Component */}
-      <VideoCall playerData={playerData} />
+      {/* RIGHT PANEL - Video Call Component (Desktop Only) */}
+      {!isMobile && <VideoCall playerData={playerData} />}
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { socket } from "../socket";
 export default function VideoCall({ playerData }) {
   const peerConnectionRef = useRef(null);
   const localStreamRef = useRef(null);
+  const [isMuted, setIsMuted] = useState(false);
+  const [isCameraOff, setIsCameraOff] = useState(false);
 
   // STUN servers for ICE candidate discovery
   const servers = {
@@ -43,6 +45,30 @@ export default function VideoCall({ playerData }) {
       alert(
         "Unable to access camera/microphone. Check permissions and try again."
       );
+    }
+  };
+
+  // Toggle microphone mute/unmute
+  const toggleMute = () => {
+    if (localStreamRef.current) {
+      const audioTracks = localStreamRef.current.getAudioTracks();
+      audioTracks.forEach((track) => {
+        track.enabled = !track.enabled;
+      });
+      setIsMuted(!isMuted);
+      console.log(`[WebRTC] Microphone ${!isMuted ? "muted" : "unmuted"}`);
+    }
+  };
+
+  // Toggle camera on/off
+  const toggleCamera = () => {
+    if (localStreamRef.current) {
+      const videoTracks = localStreamRef.current.getVideoTracks();
+      videoTracks.forEach((track) => {
+        track.enabled = !track.enabled;
+      });
+      setIsCameraOff(!isCameraOff);
+      console.log(`[WebRTC] Camera ${!isCameraOff ? "off" : "on"}`);
     }
   };
 
@@ -243,6 +269,23 @@ export default function VideoCall({ playerData }) {
     };
   }, [playerData]);
 
+  // Shared button style
+  const controlBtnStyle = (isActive, activeColor) => ({
+    width: "48px",
+    height: "48px",
+    borderRadius: "50%",
+    border: `2px solid ${isActive ? activeColor : "#555"}`,
+    background: isActive ? `${activeColor}22` : "transparent",
+    color: isActive ? activeColor : "#aaa",
+    fontSize: "20px",
+    cursor: "pointer",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    transition: "all 0.3s ease",
+    position: "relative",
+  });
+
   return (
     <div
       style={{
@@ -323,10 +366,11 @@ export default function VideoCall({ playerData }) {
           alignItems: "center",
           background: "#1a1a1a",
           borderRadius: "12px",
-          border: "2px solid #444",
+          border: `2px solid ${isCameraOff ? "#ff4444" : "#444"}`,
           overflow: "hidden",
           position: "relative",
           minHeight: "200px",
+          transition: "border-color 0.3s ease",
         }}
       >
         <video
@@ -339,8 +383,105 @@ export default function VideoCall({ playerData }) {
             height: "100%",
             objectFit: "cover",
             transform: "scaleX(-1)",
+            display: isCameraOff ? "none" : "block",
           }}
         />
+
+        {/* Camera Off Overlay */}
+        {isCameraOff && (
+          <div
+            style={{
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+              width: "100%",
+              height: "100%",
+              background: "linear-gradient(135deg, #1a1a1a, #111)",
+              position: "absolute",
+              top: 0,
+              left: 0,
+            }}
+          >
+            <div style={{ fontSize: "40px", marginBottom: "8px", opacity: 0.5 }}>
+              🚫
+            </div>
+            <div style={{ fontSize: "13px", color: "#666" }}>
+              Camera Off
+            </div>
+          </div>
+        )}
+
+        {/* Mute indicator badge */}
+        {isMuted && (
+          <div
+            style={{
+              position: "absolute",
+              top: "10px",
+              left: "10px",
+              background: "rgba(255, 68, 68, 0.85)",
+              color: "#fff",
+              fontSize: "11px",
+              fontWeight: "600",
+              padding: "4px 10px",
+              borderRadius: "20px",
+              letterSpacing: "0.5px",
+              backdropFilter: "blur(4px)",
+            }}
+          >
+            🔇 Muted
+          </div>
+        )}
+      </div>
+
+      {/* Media Control Buttons */}
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          gap: "16px",
+          paddingTop: "4px",
+        }}
+      >
+        {/* Mute Toggle Button */}
+        <button
+          id="mute-toggle-btn"
+          onClick={toggleMute}
+          style={controlBtnStyle(isMuted, "#ff4444")}
+          onMouseOver={(e) => {
+            e.currentTarget.style.transform = "scale(1.1)";
+            e.currentTarget.style.boxShadow = isMuted
+              ? "0 0 16px rgba(255, 68, 68, 0.3)"
+              : "0 0 16px rgba(255, 255, 255, 0.1)";
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.transform = "scale(1)";
+            e.currentTarget.style.boxShadow = "none";
+          }}
+          title={isMuted ? "Unmute" : "Mute"}
+        >
+          {isMuted ? "🔇" : "🎙️"}
+        </button>
+
+        {/* Camera Toggle Button */}
+        <button
+          id="camera-toggle-btn"
+          onClick={toggleCamera}
+          style={controlBtnStyle(isCameraOff, "#ff4444")}
+          onMouseOver={(e) => {
+            e.currentTarget.style.transform = "scale(1.1)";
+            e.currentTarget.style.boxShadow = isCameraOff
+              ? "0 0 16px rgba(255, 68, 68, 0.3)"
+              : "0 0 16px rgba(255, 255, 255, 0.1)";
+          }}
+          onMouseOut={(e) => {
+            e.currentTarget.style.transform = "scale(1)";
+            e.currentTarget.style.boxShadow = "none";
+          }}
+          title={isCameraOff ? "Turn Camera On" : "Turn Camera Off"}
+        >
+          {isCameraOff ? "📷" : "📹"}
+        </button>
       </div>
     </div>
   );

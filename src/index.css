@@ -24,9 +24,17 @@
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
 
-  @media (max-width: 1024px) {
+@media (max-width: 1024px) {
+  :root {
     font-size: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  :root {
+    font-size: 14px;
   }
 }
 
@@ -66,6 +74,13 @@ body {
   box-sizing: border-box;
 }
 
+@media (max-width: 768px) {
+  #root {
+    border-inline: none;
+    width: 100%;
+  }
+}
+
 h1,
 h2 {
   font-family: var(--heading);
@@ -77,18 +92,38 @@ h1 {
   font-size: 56px;
   letter-spacing: -1.68px;
   margin: 32px 0;
-  @media (max-width: 1024px) {
+}
+
+@media (max-width: 1024px) {
+  h1 {
     font-size: 36px;
     margin: 20px 0;
   }
 }
+
+@media (max-width: 768px) {
+  h1 {
+    font-size: 28px;
+    margin: 16px 0;
+  }
+}
+
 h2 {
   font-size: 24px;
   line-height: 118%;
   letter-spacing: -0.24px;
   margin: 0 0 8px;
-  @media (max-width: 1024px) {
+}
+
+@media (max-width: 1024px) {
+  h2 {
     font-size: 20px;
+  }
+}
+
+@media (max-width: 768px) {
+  h2 {
+    font-size: 16px;
   }
 }
 p {

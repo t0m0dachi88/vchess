@@ -5,6 +5,15 @@ export default function Home({ setPlayerData }) {
   const [username, setUsername] = useState("");
   const [roomId, setRoomId] = useState("");
   const [errors, setErrors] = useState({ username: "", roomId: "" });
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, []);
 
   function validateForm() {
     const newErrors = { username: "", roomId: "" };
@@ -76,12 +85,14 @@ export default function Home({ setPlayerData }) {
         background: "#111",
         color: "white",
         fontFamily: "system-ui, -apple-system, sans-serif",
+        padding: isMobile ? "20px" : "0",
+        boxSizing: "border-box",
       }}
     >
       {/* App Title */}
       <h1
         style={{
-          fontSize: "48px",
+          fontSize: isMobile ? "32px" : "48px",
           fontWeight: "700",
           marginBottom: "20px",
           letterSpacing: "3px",
@@ -94,9 +105,9 @@ export default function Home({ setPlayerData }) {
 
       <h2
         style={{
-          fontSize: "18px",
+          fontSize: isMobile ? "14px" : "18px",
           fontWeight: "400",
-          marginBottom: "40px",
+          marginBottom: isMobile ? "30px" : "40px",
           color: "#888",
         }}
       >
@@ -114,8 +125,10 @@ export default function Home({ setPlayerData }) {
           border: `2px solid ${errors.username ? "#ff4444" : "#333"}`,
           background: "#1a1a1a",
           color: "white",
-          fontSize: "16px",
-          width: "300px",
+          fontSize: isMobile ? "14px" : "16px",
+          width: isMobile ? "100%" : "300px",
+          maxWidth: "100%",
+          boxSizing: "border-box",
           transition: "border-color 0.2s ease",
         }}
       />
@@ -136,13 +149,15 @@ export default function Home({ setPlayerData }) {
           border: `2px solid ${errors.roomId ? "#ff4444" : "#333"}`,
           background: "#1a1a1a",
           color: "white",
-          fontSize: "16px",
-          width: "300px",
+          fontSize: isMobile ? "14px" : "16px",
+          width: isMobile ? "100%" : "300px",
+          maxWidth: "100%",
+          boxSizing: "border-box",
           transition: "border-color 0.2s ease",
         }}
       />
       {errors.roomId && (
-        <div style={{ color: "#ff4444", fontSize: "12px", marginBottom: "24px" }}>
+        <div style={{ color: "#ff4444", fontSize: "12px", marginBottom: isMobile ? "20px" : "24px" }}>
           {errors.roomId}
         </div>
       )}
@@ -150,7 +165,9 @@ export default function Home({ setPlayerData }) {
       <div
         style={{
           display: "flex",
-          gap: "12px",
+          flexDirection: isMobile ? "column" : "row",
+          gap: isMobile ? "12px" : "12px",
+          width: isMobile ? "100%" : "auto",
         }}
       >
         <button
@@ -163,10 +180,11 @@ export default function Home({ setPlayerData }) {
             background: username.trim() && roomId.trim() ? "#4a9eff" : "#666",
             color: "#111",
             fontWeight: "600",
-            fontSize: "16px",
+            fontSize: isMobile ? "14px" : "16px",
             cursor: username.trim() && roomId.trim() ? "pointer" : "not-allowed",
             transition: "all 0.3s ease",
             opacity: username.trim() && roomId.trim() ? 1 : 0.6,
+            flex: isMobile ? 1 : "auto",
           }}
           onMouseOver={(e) => {
             if (username.trim() && roomId.trim()) {
@@ -192,10 +210,11 @@ export default function Home({ setPlayerData }) {
             background: "transparent",
             color: username.trim() && roomId.trim() ? "#4a9eff" : "#666",
             fontWeight: "600",
-            fontSize: "16px",
+            fontSize: isMobile ? "14px" : "16px",
             cursor: username.trim() && roomId.trim() ? "pointer" : "not-allowed",
             transition: "all 0.3s ease",
             opacity: username.trim() && roomId.trim() ? 1 : 0.6,
+            flex: isMobile ? 1 : "auto",
           }}
           onMouseOver={(e) => {
             if (username.trim() && roomId.trim()) {

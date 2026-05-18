@@ -5,12 +5,16 @@ import Game from "./components/Game";
 export default function App() {
   const [playerData, setPlayerData] = useState(null);
 
+  const handleQuitGame = () => {
+    setPlayerData(null);
+  };
+
   return (
     <>
       {!playerData ? (
         <Home setPlayerData={setPlayerData} />
       ) : (
-        <Game playerData={playerData} />
+        <Game playerData={playerData} onQuitGame={handleQuitGame} />
       )}
     </>
   );
